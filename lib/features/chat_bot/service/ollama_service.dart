@@ -7,7 +7,7 @@ import 'package:stream_channel/stream_channel.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import '../models/ws_message.dart';
-import 'ws_url.dart';
+import 'package:altea/core/service/backend_url.dart';
 
 //Ultima version del gestor del ws
 // ==========================================================
@@ -85,7 +85,7 @@ class OllamaService {
       final uri = Uri.parse(_url);
 
       if (_channelFactory != null) {
-        _channel = _channelFactory!(uri);
+        _channel = _channelFactory(uri);
       } else {
         _channel = WebSocketChannel.connect(uri);
       }

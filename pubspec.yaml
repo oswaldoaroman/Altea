@@ -16,6 +16,7 @@ dependencies:
   flutter_svg: ^2.0.10
   http: ^1.6.0
   stream_channel: ^2.1.2
+  shared_preferences: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -30,3 +31,4 @@ flutter:
   assets:
     - assets/altea_logo.png
     - assets/Group_1.svg
+    - assets/inicio_imagen.png

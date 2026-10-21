@@ -1,13 +1,14 @@
-import 'package:altea/features/evaluation/screens/evaluation_screen.dart';
 import 'package:flutter/material.dart';
 
 import 'package:altea/core/theme/colors.dart';
 import 'package:altea/core/widgets/bottom_nav.dart';
 
 import 'package:altea/features/home/screens/home_screen.dart';
+import 'package:altea/features/evaluation/screens/evaluation_screen.dart';
 import 'package:altea/features/information/screens/informes_screen.dart';
 import 'package:altea/features/chat_bot/screens/chat_screen.dart';
 import 'package:altea/features/profiles/screens/profile_screen.dart';
+import 'package:altea/features/loggin/screens/splash_screen.dart';
 
 void main() => runApp(const AlteaApp());
 
@@ -24,15 +25,11 @@ class AlteaApp extends StatelessWidget {
         scaffoldBackgroundColor: AppColors.sky,
         colorScheme: ColorScheme.fromSeed(seedColor: AppColors.blue),
       ),
-      home: const RootShell(),
+      home: const SplashScreen(),
     );
   }
 }
 
-/// Contenedor raíz de la aplicación.
-/// Mantiene la navegación principal y permite cambiar
-/// entre NavigationRail y BottomNavigationBar dependiendo
-/// del ancho disponible.
 class RootShell extends StatefulWidget {
   const RootShell({super.key});
 
@@ -59,7 +56,6 @@ class _RootShellState extends State<RootShell> {
           body: SafeArea(
             child: Row(
               children: [
-                // PANEL LATERAL
                 if (esAncho)
                   NavigationRail(
                     selectedIndex: _index,
@@ -76,7 +72,6 @@ class _RootShellState extends State<RootShell> {
                         .toList(),
                   ),
 
-                // CONTENIDO
                 Expanded(
                   child: IndexedStack(
                     index: _index,
@@ -92,8 +87,6 @@ class _RootShellState extends State<RootShell> {
               ],
             ),
           ),
-
-          // NAVEGACIÓN INFERIOR EN CELULAR
           bottomNavigationBar: esAncho
               ? null
               : AlteaBottomNav(index: _index, onTap: _go),
