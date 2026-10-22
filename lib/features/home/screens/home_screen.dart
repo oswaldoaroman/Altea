@@ -9,6 +9,7 @@ import 'package:altea/features/home/service/consejo_service.dart';
 import 'package:altea/features/home/service/fecha_service.dart';
 import 'package:altea/core/service/url_service.dart';
 import 'package:altea/features/home/screens/use_instructions.dart';
+import 'package:altea/features/loggin/service/auth_singleton.dart';
 
 class HomeScreen extends StatefulWidget {
   final void Function(int) onNavigate;
@@ -40,8 +41,19 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            TopTitle(title: 'Hola, Isela', subtitle: fecha),
+            // AnimatedBuilder para reaccionar si el usuario se loguea/desloguea.
+            AnimatedBuilder(
+              animation: AuthSingleton.instance,
+              builder: (context, _) {
+                final usuario = AuthSingleton.instance.usuario;
+                final nombre = usuario?.nombre.trim();
+                final titulo = (nombre != null && nombre.isNotEmpty)
+                    ? 'Hola, $nombre'
+                    : 'Hola, invitado';
 
+                return TopTitle(title: titulo, subtitle: fecha);
+              },
+            ),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: Column(

@@ -91,6 +91,40 @@ void main() {
 
       expect(controller.cargando, true);
     });
+
+    test('mensaje de bienvenida con nombre', () {
+      final controller = ChatController(
+        service: OllamaService(
+          url: 'ws://fake',
+          channelFactory: (_) => FakeWebSocketChannel(),
+        ),
+        nombreUsuario: 'Abimael',
+      );
+
+      expect(controller.mensajes.length, 1);
+      expect(
+        controller.mensajes.first.texto,
+        'Hola Abimael, soy Altea. ¿En qué puedo ayudarte?',
+      );
+
+      controller.dispose();
+    });
+
+    test('mensaje de bienvenida sin nombre', () {
+      final controller = ChatController(
+        service: OllamaService(
+          url: 'ws://fake',
+          channelFactory: (_) => FakeWebSocketChannel(),
+        ),
+      );
+
+      expect(
+        controller.mensajes.first.texto,
+        'Hola, soy Altea. ¿En qué puedo ayudarte?',
+      );
+
+      controller.dispose();
+    });
   });
 
   // ==========================================================

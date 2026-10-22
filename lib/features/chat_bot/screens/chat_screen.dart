@@ -4,6 +4,7 @@ import 'package:altea/features/evaluation/screens/result_screen.dart';
 
 import '../controllers/chat_controller.dart';
 import 'chat_conversation_view.dart';
+import 'package:altea/features/loggin/service/auth_singleton.dart';
 
 /// Contenedor del flujo del chat.
 ///
@@ -28,7 +29,9 @@ class _ChatScreenState extends State<ChatScreen> {
   void initState() {
     super.initState();
 
-    _controller = ChatController();
+    _controller = ChatController(
+      nombreUsuario: AuthSingleton.instance.usuario?.nombre,
+    );
     _controller.inicializar();
   }
 

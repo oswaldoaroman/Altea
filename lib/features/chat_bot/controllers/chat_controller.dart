@@ -59,15 +59,19 @@ class ChatController extends ChangeNotifier {
   // ==========================================================
   // CONSTRUCTOR
   // ==========================================================
-
-  ChatController({OllamaService? service})
+  ChatController({OllamaService? service, String? nombreUsuario})
     : _service = service ?? OllamaService() {
-    // Añadir mensaje de bienvenida.
-    _mensajes.add(
-      ChatMessage.assistant('Hola, soy Altea. ¿En qué puedo ayudarte?'),
-    );
-  }
+    // Mensaje de bienvenida personalizado.
+    final nombre = (nombreUsuario != null && nombreUsuario.trim().isNotEmpty)
+        ? nombreUsuario.trim()
+        : null;
 
+    final bienvenida = nombre != null
+        ? 'Hola $nombre, soy Altea. ¿En qué puedo ayudarte?'
+        : 'Hola, soy Altea. ¿En qué puedo ayudarte?';
+
+    _mensajes.add(ChatMessage.assistant(bienvenida));
+  }
   // ==========================================================
   // GETTERS
   // ==========================================================
