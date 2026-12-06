@@ -100,4 +100,38 @@ void main() {
       expect(controller.logueado, false);
     });
   });
+  test('edadUsuario es null sin sesión', () {
+    final controller = AuthController(
+      service: AuthService(
+        client: MockClient((_) async => http.Response('', 200)),
+      ),
+    );
+
+    expect(controller.edadUsuario, isNull);
+  });
+
+  test('edadUsuario calcula la edad correctamente', () async {
+    // Usuario nacido hace exactamente 30 años.
+    final ahora = DateTime.now();
+    final cumple = DateTime(ahora.year - 30, ahora.month, ahora.day);
+
+    final client = MockClient((_) async {
+      return http.Response(
+        '{"access_token":"tok","token_type":"bearer",'
+        '"usuario":{"id_usuario":1,"nombre":"Test",'
+        '"correo":"test@example.com",'
+        '"fecha_nacimiento":"${cumple.year.toString().padLeft(4, "0")}-'
+        '${cumple.month.toString().padLeft(2, "0")}-'
+        '${cumple.day.toString().padLeft(2, "0")}",'
+        '"genero":"Masculino","fecha_registro":"2024-01-01T00:00:00"}}',
+        200,
+      );
+    });
+
+    final controller = AuthController(service: AuthService(client: client));
+
+    await controller.login(correo: 'test@example.com', password: 'p');
+
+    expect(controller.edadUsuario, 30);
+  });
 }

@@ -36,6 +36,38 @@ class AuthController extends ChangeNotifier {
   String? get token => _token;
 
   // ==========================================================
+  // EDAD CALCULADA DESDE FECHA DE NACIMIENTO
+  // ==========================================================
+
+  /// Devuelve la edad del usuario logueado, o `null` si no hay sesión.
+  ///
+  /// Cálculo:
+  /// - Toma `fechaNacimiento` del usuario.
+  /// - Compara con la fecha actual.
+  /// - Resta 1 si aún no ha cumplido años este año.
+  int? get edadUsuario {
+    final fechaNacimiento = _usuario?.fechaNacimiento;
+    if (fechaNacimiento == null) return null;
+
+    final hoy = DateTime.now();
+
+    int edad = hoy.year - fechaNacimiento.year;
+
+    // Ajustar si aún no ha sido su cumpleaños este año.
+    final cumpleEsteAno = DateTime(
+      hoy.year,
+      fechaNacimiento.month,
+      fechaNacimiento.day,
+    );
+
+    if (hoy.isBefore(cumpleEsteAno)) {
+      edad -= 1;
+    }
+
+    return edad;
+  }
+
+  // ==========================================================
   // INICIALIZACIÓN
   // ==========================================================
 

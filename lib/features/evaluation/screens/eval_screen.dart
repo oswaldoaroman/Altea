@@ -2,11 +2,14 @@ import 'package:flutter/material.dart';
 
 import 'package:altea/core/widgets/app_card.dart';
 import 'package:altea/core/widgets/responsive_body.dart';
+
 import 'package:altea/features/evaluation/models/recommendation_model.dart';
 import 'package:altea/features/evaluation/service/evaluacion_service.dart';
 import 'package:altea/features/evaluation/service/recommendation_service.dart';
 import 'package:altea/features/evaluation/widgets/lifestyle_card.dart';
 import 'package:altea/features/evaluation/widgets/measurements_card.dart';
+
+import 'package:altea/features/loggin/service/auth_singleton.dart';
 
 class EvalScreen extends StatefulWidget {
   const EvalScreen({super.key, required this.onFinished});
@@ -22,6 +25,10 @@ class EvalScreenState extends State<EvalScreen> {
   double _peso = 76;
   double _estatura = 175;
 
+  // Edad por defecto para invitados. Se ignora si el usuario
+  // está logueado (se usa la del perfil).
+  int _edadInvitado = 30;
+
   int _actividadFisica = 1;
   int _colesterol = 1;
   int _glucosa = 1;
@@ -29,6 +36,28 @@ class EvalScreenState extends State<EvalScreen> {
 
   bool _fuma = true;
   bool _alcohol = false;
+
+  // ==========================================================
+  // EDAD EFECTIVA
+  // ==========================================================
+
+  /// Devuelve la edad que se usará en la evaluación.
+  ///
+  /// - Si el usuario está logueado → edad desde `fechaNacimiento`.
+  /// - Si es invitado → valor del campo del formulario.
+  int _edadEfectiva() {
+    final edadLogueado = AuthSingleton.instance.edadUsuario;
+    return edadLogueado ?? _edadInvitado;
+  }
+
+  /// ¿Mostrar el campo de edad en el formulario?
+  ///
+  /// `false` si el usuario está logueado (ya la tenemos).
+  bool get _mostrarEdad => AuthSingleton.instance.edadUsuario == null;
+
+  // ==========================================================
+  // BUILD
+  // ==========================================================
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +80,8 @@ class EvalScreenState extends State<EvalScreen> {
                       MeasurementsCard(
                         peso: _peso,
                         estatura: _estatura,
+                        edad: _edadInvitado,
+                        mostrarEdad: _mostrarEdad,
                         onPesoChanged: (v) {
                           setState(() {
                             _peso = v;
@@ -59,6 +90,11 @@ class EvalScreenState extends State<EvalScreen> {
                         onEstaturaChanged: (v) {
                           setState(() {
                             _estatura = v;
+                          });
+                        },
+                        onEdadChanged: (v) {
+                          setState(() {
+                            _edadInvitado = v;
                           });
                         },
                       ),
@@ -115,6 +151,9 @@ class EvalScreenState extends State<EvalScreen> {
                       PillButton(
                         label: 'Calcular mi riesgo',
                         onPressed: () {
+                          // Edad efectiva (calculada una vez).
+                          final edad = _edadEfectiva();
+
                           // =================================================
                           // 1. CONVERTIR PRESIÓN REPRESENTATIVA
                           // =================================================
@@ -122,7 +161,7 @@ class EvalScreenState extends State<EvalScreen> {
                           final presionValue =
                               EvaluacionService.convertirPresion(
                                 _presion + 1,
-                                30,
+                                edad, // 👈 edad real, no 30
                                 _peso,
                               );
 
@@ -131,7 +170,7 @@ class EvalScreenState extends State<EvalScreen> {
                           // =================================================
 
                           final resultado = EvaluacionService.evaluar(
-                            age: 20,
+                            age: edad.toDouble(), // 👈 edad real, no 20
                             weight: _peso,
                             height: _estatura,
                             cholesterol: _colesterol.toDouble() + 1,
@@ -142,6 +181,7 @@ class EvalScreenState extends State<EvalScreen> {
                             apHi: presionValue['apHi'],
                             apLo: presionValue['apLo'],
                           );
+
                           // =================================================
                           // 3. GENERAR RECOMENDACIONES
                           // =================================================
